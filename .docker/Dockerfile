@@ -12,7 +12,7 @@ ENV NPM_CONFIG_CACHE=/home/$USERNAME/.npm
 RUN apt-get update && apt-get install -y \
     sudo curl nano htop bind9-host traceroute libtool unzip \
     libfreetype-dev libicu-dev libjpeg62-turbo-dev libonig-dev \
-    libpng-dev libpq-dev libwebp-dev libzip-dev wget ffmpeg
+    libpng-dev libpq-dev libwebp-dev libzip-dev wget git ffmpeg
 
 # configure user
 RUN groupadd --gid $USER_GID $USERNAME
