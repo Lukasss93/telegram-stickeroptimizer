@@ -5,40 +5,53 @@ services:
       context: .
       dockerfile: ./.docker/Dockerfile
     ports:
-      - "80:80"
+      - "5173:5173"
     depends_on:
       - db
     volumes:
       - ./:/var/www/html
-      - ./.docker/000-default.conf:/etc/apache2/sites-available/000-default.conf
       - ./.docker/docker-php-ext-xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+      - ./.docker/php.ini:/usr/local/etc/php/php.ini
+      - /home/$USER/.cache/JetBrains/PhpStorm2026.3/coverage:/opt/phpstorm-coverage
     networks:
       - telegram-stickeroptimizer-network
-
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+  nginx:
+    container_name: telegram-stickeroptimizer-nginx
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "8080:8080"
+    depends_on:
+      - app
+    volumes:
+      - ./:/var/www/html
+      - ./.docker/nginx.conf:/etc/nginx/nginx.conf
+      - ./.docker/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - telegram-stickeroptimizer-network
   db:
     container_name: telegram-stickeroptimizer-db
     image: mariadb
     volumes:
       - db-volume:/var/lib/mysql
       - ./.docker/my.cnf:/etc/mysql/mariadb.conf.d/my.cnf
-      - ./.docker/dumps:/home/dumps
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: botdb
-      MYSQL_USER: botdb
-      MYSQL_PASSWORD: botdb
+      MYSQL_DATABASE: db
+      MYSQL_USER: db
+      MYSQL_PASSWORD: db
     ports:
       - "3306:3306"
     networks:
       - telegram-stickeroptimizer-network
-
   db-test:
     container_name: telegram-stickeroptimizer-db-test
     image: mariadb
     volumes:
       - db-test-volume:/var/lib/mysql
       - ./.docker/my.cnf:/etc/mysql/mariadb.conf.d/my.cnf
-      - ./.docker/dumps:/home/dumps
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: botdb-test
