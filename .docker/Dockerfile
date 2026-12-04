@@ -12,7 +12,7 @@ ENV NPM_CONFIG_CACHE=/home/$USERNAME/.npm
 RUN apt-get update && apt-get install -y \
     sudo curl nano htop bind9-host traceroute libtool unzip \
     libfreetype-dev libicu-dev libjpeg62-turbo-dev libonig-dev \
-    libpng-dev libpq-dev libwebp-dev libzip-dev wget git ffmpeg
+    libpng-dev libpq-dev libwebp-dev libzip-dev wget git
 
 # configure user
 RUN groupadd --gid $USER_GID $USERNAME
@@ -30,6 +30,9 @@ RUN chmod -R 775 /home/$USERNAME/.composer
 RUN mkdir -p /home/$USERNAME/.npm
 RUN chown -R $USERNAME:$USERNAME /home/$USERNAME/.npm
 RUN chmod -R 775 /home/$USERNAME/.npm
+
+# install FFmpeg 9 (required by pbmedia/laravel-ffmpeg 9)
+COPY --from=mwader/static-ffmpeg:9.0.2 /ffmpeg /ffprobe /usr/local/bin/
 
 # install composer
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer

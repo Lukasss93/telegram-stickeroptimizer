@@ -5,12 +5,6 @@ namespace App\Jobs;
 use App\Enums\StickerTemplate;
 use App\ImageFilters\WatermarkFilter;
 use App\Models\Chat;
-use FFMpeg\Coordinate\Dimension;
-use FFMpeg\Coordinate\FrameRate;
-use FFMpeg\Coordinate\TimeCode;
-use FFMpeg\Filters\Video\ResizeFilter;
-use FFMpeg\Filters\Video\VideoFilters;
-use FFMpeg\Format\Video\WebM;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -19,8 +13,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
 use InvalidArgumentException;
-use ProtoneMedia\LaravelFFMpeg\Filters\WatermarkFactory;
 use ProtoneMedia\LaravelFFMpeg\Support\FFMpeg;
+use ProtoneMedia\LaravelFFMpeg\Watermark;
 use SergiX44\Nutgram\Nutgram;
 use SergiX44\Nutgram\Telegram\Types\Internal\InputFile;
 use Throwable;
@@ -66,66 +60,52 @@ class OptimizeVideoStickerJob implements ShouldQueue
             $chatSettings = $chat->settings();
             $template = StickerTemplate::from($chatSettings->get('template'));
 
-            //output format
-            $format = new WebM(videoCodec: 'libvpx-vp9');
-            $format->setKiloBitrate(self::FILESIZE_LIMIT);
-
             //open file
-            $ffmpeg = FFMpeg::openUrl($file->url(), []);
+            $media = FFMpeg::openUrl($file->url());
 
             //get video stream
-            $videoStream = $ffmpeg->getVideoStream();
+            $videoStream = $media->probe()->video();
 
             //check if video stream exists
-            if ($videoStream === null) {
+            if ($videoStream === null || $videoStream->width() === null || $videoStream->height() === null) {
                 throw new InvalidArgumentException('Invalid video stream');
             }
 
-            //original dimensions
-            $originalWidth = $videoStream->getDimensions()->getWidth();
-            $originalHeight = $videoStream->getDimensions()->getHeight();
-
             //resized dimensions
-            $resizedDimensions = $this->resizeDimensions($originalWidth, $originalHeight, $template->getSide());
-            $resizedWidth = $resizedDimensions->getWidth();
-            $resizedHeight = $resizedDimensions->getHeight();
+            $resizedDimensions = $this->resizeDimensions(
+                $videoStream->width(),
+                $videoStream->height(),
+                $template->getSide()
+            );
+            $resizedWidth = $resizedDimensions['width'];
+            $resizedHeight = $resizedDimensions['height'];
 
-            //build filters
-            $ffmpeg
-                ->resize($template->getSide(), $template->getSide(), ResizeFilter::RESIZEMODE_INSET)
-                ->addFilter(fn (VideoFilters $filters) => $filters
-                    ->clip(TimeCode::fromSeconds(0), TimeCode::fromSeconds(self::LENGTH_LIMIT))
-                    ->framerate(new FrameRate(self::FPS), 30)
-                )
-                ->addFilter('-an');
+            //build export
+            $export = $media
+                ->export()
+                ->videoFilter("scale=w={$resizedWidth}:h={$resizedHeight}:reset_sar=1")
+                ->clip(0, self::LENGTH_LIMIT)
+                ->frameRate(self::FPS)
+                ->withoutAudio()
+                ->video('libvpx-vp9', self::FILESIZE_LIMIT.'k');
 
             //create watermark
             if ($chatSettings->get('watermark.opacity') > 0) {
-                $ffmpeg->addWatermark(function (WatermarkFactory $watermark) use (
-                    $watermarkFilename,
-                    $tmpDisk,
-                    $chatSettings,
-                    $resizedHeight,
-                    $resizedWidth
-                ) {
-                    Image::canvas($resizedWidth, $resizedHeight)
-                        ->filter(WatermarkFilter::make($chatSettings))
-                        ->save($tmpDisk->path($watermarkFilename), 100, 'png');
+                Image::canvas($resizedWidth, $resizedHeight)
+                    ->filter(WatermarkFilter::make($chatSettings))
+                    ->save($tmpDisk->path($watermarkFilename), 100, 'png');
 
-                    //add the watermark
-                    $watermark
-                        ->fromDisk($tmpDisk)
-                        ->open($watermarkFilename);
-                });
+                //add the watermark (same size as the video, so it covers the whole frame)
+                $export->watermark(
+                    FFMpeg::disk($tmpDisk)->open($watermarkFilename),
+                    fn (Watermark $watermark) => $watermark->center()
+                );
             }
 
             //save video
-            $ffmpeg
-                ->export()
+            $export
                 ->toDisk($convertedDisk)
-                ->inFormat($format)
-                ->save($videoFilename)
-                ->cleanupTemporaryFiles();
+                ->save($videoFilename);
 
             //send converted file
             $bot->sendDocument(
@@ -163,7 +143,10 @@ class OptimizeVideoStickerJob implements ShouldQueue
         }
     }
 
-    protected function resizeDimensions(int $width, int $height, int $limit): Dimension
+    /**
+     * @return array{width: int, height: int}
+     */
+    protected function resizeDimensions(int $width, int $height, int $limit): array
     {
         if ($width > $height) {
             $height = (int)(($height * $limit) / $width);
@@ -173,6 +156,6 @@ class OptimizeVideoStickerJob implements ShouldQueue
             $height = $limit;
         }
 
-        return new Dimension($width, $height);
+        return ['width' => $width, 'height' => $height];
     }
 }
