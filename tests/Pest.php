@@ -77,11 +77,18 @@ function botFromCallable(callable $callable)
     return $callable();
 }
 
-function partialMockBot($callback)
+/**
+ * Swaps the bot with a proxied partial mock and returns the real FakeNutgram instance,
+ * which receives the forwarded calls and must be used for the assertions.
+ */
+function partialMockBot($callback): FakeNutgram
 {
-    $mock = Mockery::mock(bot())->makePartial();
+    $bot = bot();
+    $mock = Mockery::mock($bot)->makePartial();
     $callback($mock);
     test()->swap(Nutgram::class, $mock);
+
+    return $bot;
 }
 
 /**

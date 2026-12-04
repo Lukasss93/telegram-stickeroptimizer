@@ -121,8 +121,8 @@ it('sends /privacy command', function () {
             'text' => message('privacy'),
             'parse_mode' => ParseMode::HTML,
             'disable_web_page_preview' => true,
-            'reply_markup' => InlineKeyboardMarkup::make()
-                ->addRow(InlineKeyboardButton::make(trans('privacy.title'), config('bot.privacy'))),
+            'reply_markup' => new InlineKeyboardMarkup()
+                ->addRow(new InlineKeyboardButton(trans('privacy.title'), config('bot.privacy'))),
         ]);
 
     $this->assertDatabaseHas('statistics', [
@@ -142,7 +142,7 @@ it('sends /cancel command', function () {
         ->assertCalled('sendMessage')
         ->assertReplyMessage([
             'text' => 'Removing keyboard...',
-            'reply_markup' => ReplyKeyboardRemove::make(true),
+            'reply_markup' => new ReplyKeyboardRemove(true),
         ])
         ->assertCalled('deleteMessage');
 

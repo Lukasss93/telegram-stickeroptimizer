@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use LaracraftTech\LaravelDateScopes\DateScopes;
-use Lukasss93\ModelSettings\Traits\HasSettingsTable;
+use Glorand\Model\Settings\Traits\HasSettings;
 use SergiX44\Nutgram\Telegram\Types\User\User;
 
 /**
@@ -42,7 +42,7 @@ use SergiX44\Nutgram\Telegram\Types\User\User;
 class Chat extends Model
 {
     use HasFactory;
-    use HasSettingsTable;
+    use HasSettings;
     use DateScopes;
     use ExtraDateScopes;
 
@@ -59,9 +59,7 @@ class Chat extends Model
         ];
     }
 
-    protected bool $initSettings = true;
-
-    public function defaultSettings(): array
+    public function getDefaultSettings(): array
     {
         return [
             'news' => true,
@@ -84,7 +82,7 @@ class Chat extends Model
         ];
     }
 
-    public function settingsRules(): array
+    public function getSettingsRules(): array
     {
         return [
             'watermark.opacity' => 'integer|min:0|max:100',
@@ -122,7 +120,9 @@ class Chat extends Model
                         ->whereDoesntHave('modelSettings')
                         ->orWhereHas(
                             'modelSettings',
-                            fn (Builder $query) => $query->where("settings->$setting", $operator, $value)
+                            fn (Builder $query) => $query
+                                ->whereNull("settings->$setting")
+                                ->orWhere("settings->$setting", $operator, $value)
                         );
                 },
                 function (Builder $query) use ($value, $operator, $setting) {

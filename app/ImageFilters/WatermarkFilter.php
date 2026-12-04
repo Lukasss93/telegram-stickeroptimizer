@@ -7,7 +7,7 @@ use GDText\Box;
 use GDText\Color;
 use Intervention\Image\Filters\FilterInterface;
 use Intervention\Image\Image;
-use Lukasss93\ModelSettings\Contracts\SettingsManagerContract;
+use Glorand\Model\Settings\Contracts\SettingsManagerContract;
 
 class WatermarkFilter implements FilterInterface
 {

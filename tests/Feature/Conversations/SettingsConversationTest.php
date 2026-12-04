@@ -10,32 +10,32 @@ use SergiX44\Nutgram\Testing\FakeNutgram;
 
 beforeEach(function () {
     $this->mainMenu = function (): FakeNutgram {
-        $keyboard = InlineKeyboardMarkup::make()
+        $keyboard = new InlineKeyboardMarkup()
             ->addRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                 text: trans('settings.disable_news'),
                 callback_data: 'settings:news'
                 ),
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: trans('settings.language.title'),
                     callback_data: 'settings:languages'
                 )
             )->addRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: trans('settings.watermark.title'),
                     callback_data: 'settings:watermark'
                 ),
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: trans('settings.template.change'),
                     callback_data: 'settings:template'
                 )
             )->addRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: trans('settings.trim.enable'),
                     callback_data: 'settings:trim'
                 ),
             )->addRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: '❌ '.trans('common.close'),
                     callback_data: 'settings:cancel')
             );
@@ -74,12 +74,12 @@ beforeEach(function () {
         return $test;
     };
     $this->languageMenu = function (): FakeNutgram {
-        $keyboard = InlineKeyboardMarkup::make();
+        $keyboard = new InlineKeyboardMarkup();
         collect(language())
-            ->map(fn ($item, $key) => InlineKeyboardButton::make($item, callback_data: "language:$key"))
+            ->map(fn ($item, $key) => new InlineKeyboardButton($item, callback_data: "language:$key"))
             ->chunk(2)
             ->each(fn ($row) => $keyboard->addRow(...$row->values()));
-        $keyboard->addRow(InlineKeyboardButton::make(trans('settings.back'), callback_data: 'languages:back'));
+        $keyboard->addRow(new InlineKeyboardButton(trans('settings.back'), callback_data: 'languages:back'));
 
         return ($this->mainMenu)()
             ->hearCallbackQueryData('settings:languages')
@@ -91,7 +91,7 @@ beforeEach(function () {
                 ]),
                 'parse_mode' => ParseMode::HTML,
                 'disable_web_page_preview' => true,
-                'reply_markup' => $keyboard,
+                'reply_markup' => json_encode($keyboard), // editMessageText is sent as multipart
             ])
             ->assertReply('answerCallbackQuery', index: 1)
             ->assertActiveConversation();
@@ -112,38 +112,38 @@ beforeEach(function () {
                 ]),
                 'parse_mode' => ParseMode::HTML,
                 'disable_web_page_preview' => true,
-                'reply_markup' => InlineKeyboardMarkup::make()
+                'reply_markup' => json_encode(new InlineKeyboardMarkup()
                     ->addRow(
-                        InlineKeyboardButton::make(trans('watermark.opacity.set'),
+                        new InlineKeyboardButton(trans('watermark.opacity.set'),
                             callback_data: 'watermark:opacity:set'),
-                        InlineKeyboardButton::make(trans('watermark.position.set'),
+                        new InlineKeyboardButton(trans('watermark.position.set'),
                             callback_data: 'watermark:position:set')
                     )
                     ->addRow(
-                        InlineKeyboardButton::make(
+                        new InlineKeyboardButton(
                             trans('watermark.text.content.set'),
                             callback_data: 'watermark:text:content'
                         ),
                     )
                     ->addRow(
-                        InlineKeyboardButton::make(trans('watermark.text.size.set'),
+                        new InlineKeyboardButton(trans('watermark.text.size.set'),
                             callback_data: 'watermark:text:size'),
-                        InlineKeyboardButton::make(trans('watermark.text.color.set'),
+                        new InlineKeyboardButton(trans('watermark.text.color.set'),
                             callback_data: 'watermark:text:color')
                     )
                     ->addRow(
-                        InlineKeyboardButton::make(
+                        new InlineKeyboardButton(
                             trans('watermark.border.size.set'),
                             callback_data: 'watermark:border:size'
                         ),
-                        InlineKeyboardButton::make(
+                        new InlineKeyboardButton(
                             trans('watermark.border.color.set'),
                             callback_data: 'watermark:border:color'
                         )
                     )
                     ->addRow(
-                        InlineKeyboardButton::make(trans('settings.back'), callback_data: 'watermark:back')
-                    ),
+                        new InlineKeyboardButton(trans('settings.back'), callback_data: 'watermark:back')
+                    )),
             ])
             ->assertReply('answerCallbackQuery', index: 1)
             ->assertActiveConversation();

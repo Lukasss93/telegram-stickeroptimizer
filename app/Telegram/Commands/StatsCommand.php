@@ -3,17 +3,18 @@
 namespace App\Telegram\Commands;
 
 use App\Enums\Stats;
-use SergiX44\Nutgram\Handlers\Type\Command;
+use SergiX44\Nutgram\Handlers\Type\Command\Command;
 use SergiX44\Nutgram\Nutgram;
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
 
-class StatsCommand extends Command
+class StatsCommand implements Command
 {
-    protected string $command = 'stats';
+    public function description(): string
+    {
+        return 'Show bot statistics';
+    }
 
-    protected ?string $description = 'Show bot statistics';
-
-    public function handle(Nutgram $bot): void
+    public function __invoke(Nutgram $bot): void
     {
         [$message, $keyboard] = $this->renderMessage('stickers_optimized');
 

@@ -41,9 +41,9 @@ class DonateConversation extends Conversation
             title: trans('donate.donation'),
             description: trans('donate.support_by_donating'),
             payload: 'donation',
-            provider_token: '',
             currency: 'XTR',
-            prices: [LabeledPrice::make("$amount XTR", $amount)]
+            prices: [new LabeledPrice("$amount XTR", $amount)],
+            provider_token: '',
         );
 
         $this->end();

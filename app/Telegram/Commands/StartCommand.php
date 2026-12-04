@@ -2,17 +2,18 @@
 
 namespace App\Telegram\Commands;
 
-use SergiX44\Nutgram\Handlers\Type\Command;
+use SergiX44\Nutgram\Handlers\Type\Command\Command;
 use SergiX44\Nutgram\Nutgram;
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
 
-class StartCommand extends Command
+class StartCommand implements Command
 {
-    protected string $command = 'start';
+    public function description(): string
+    {
+        return 'Welcome message';
+    }
 
-    protected ?string $description = 'Welcome message';
-
-    public function handle(Nutgram $bot): void
+    public function __invoke(Nutgram $bot): void
     {
         $bot->sendMessage(
             text: message('start'),

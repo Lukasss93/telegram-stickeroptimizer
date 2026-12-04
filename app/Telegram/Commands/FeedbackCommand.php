@@ -4,15 +4,16 @@ namespace App\Telegram\Commands;
 
 use App\Telegram\Conversations\FeedbackConversation;
 use SergiX44\Nutgram\Nutgram;
-use SergiX44\Nutgram\Handlers\Type\Command;
+use SergiX44\Nutgram\Handlers\Type\Command\Command;
 
-class FeedbackCommand extends Command
+class FeedbackCommand implements Command
 {
-    protected string $command = 'feedback';
+    public function description(): string
+    {
+        return 'Send a feedback about the bot';
+    }
 
-    protected ?string $description = 'Send a feedback about the bot';
-
-    public function handle(Nutgram $bot): void
+    public function __invoke(Nutgram $bot): void
     {
         FeedbackConversation::begin($bot);
     }

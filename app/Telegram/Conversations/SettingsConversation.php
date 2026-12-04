@@ -8,7 +8,7 @@ use App\Models\Chat;
 use Illuminate\Support\Facades\App;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
-use Lukasss93\ModelSettings\Managers\TableSettingsManager;
+use Glorand\Model\Settings\Contracts\SettingsManagerContract;
 use SergiX44\Nutgram\Conversations\InlineMenu;
 use SergiX44\Nutgram\Nutgram;
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
@@ -19,7 +19,7 @@ use UnexpectedValueException;
 
 class SettingsConversation extends InlineMenu
 {
-    protected TableSettingsManager $settings;
+    protected SettingsManagerContract $settings;
     protected bool $reopen = false;
 
     public function start(Nutgram $bot): void
@@ -38,29 +38,29 @@ class SettingsConversation extends InlineMenu
                 'parse_mode' => ParseMode::HTML,
                 'disable_web_page_preview' => true,
             ])->addButtonRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: !$this->settings->get('news') ? trans('settings.enable_news') : trans('settings.disable_news'),
                     callback_data: 'settings:news@handleNews'),
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: trans('settings.language.title'),
                     callback_data: 'settings:languages@handleLanguages'
                 )
             )->addButtonRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: trans('settings.watermark.title'),
                     callback_data: 'settings:watermark@handleWatermark'
                 ),
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: trans('settings.template.change'),
                     callback_data: 'settings:template@handleTemplate'
                 )
             )->addButtonRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: !$this->settings->get('trim') ? trans('settings.trim.enable') : trans('settings.trim.disable'),
                     callback_data: 'settings:trim@handleTrim'
                 ),
             )->addButtonRow(
-                InlineKeyboardButton::make(
+                new InlineKeyboardButton(
                     text: '❌ '.trans('common.close'),
                     callback_data: 'settings:cancel@end')
             )->showMenu();
@@ -90,11 +90,11 @@ class SettingsConversation extends InlineMenu
             ]);
 
         collect(language())
-            ->map(fn ($item, $key) => InlineKeyboardButton::make($item, callback_data: "language:$key@setLanguage"))
+            ->map(fn ($item, $key) => new InlineKeyboardButton($item, callback_data: "language:$key@setLanguage"))
             ->chunk(2)
             ->each(fn ($row) => $this->addButtonRow(...$row->values()));
 
-        $this->addButtonRow(InlineKeyboardButton::make(trans('settings.back'), callback_data: 'languages:back@start'));
+        $this->addButtonRow(new InlineKeyboardButton(trans('settings.back'), callback_data: 'languages:back@start'));
 
         $this->showMenu();
     }
@@ -128,29 +128,29 @@ class SettingsConversation extends InlineMenu
             ]);
 
         $this->addButtonRow(
-            InlineKeyboardButton::make(trans('watermark.opacity.set'),
+            new InlineKeyboardButton(trans('watermark.opacity.set'),
                 callback_data: 'watermark:opacity:set@setOpacity'),
-            InlineKeyboardButton::make(trans('watermark.position.set'),
+            new InlineKeyboardButton(trans('watermark.position.set'),
                 callback_data: 'watermark:position:set@setPosition')
         );
         $this->addButtonRow(
-            InlineKeyboardButton::make(trans('watermark.text.content.set'),
+            new InlineKeyboardButton(trans('watermark.text.content.set'),
                 callback_data: 'watermark:text:content@setTextContent'),
         );
         $this->addButtonRow(
-            InlineKeyboardButton::make(trans('watermark.text.size.set'),
+            new InlineKeyboardButton(trans('watermark.text.size.set'),
                 callback_data: 'watermark:text:size@setTextSize'),
-            InlineKeyboardButton::make(trans('watermark.text.color.set'),
+            new InlineKeyboardButton(trans('watermark.text.color.set'),
                 callback_data: 'watermark:text:color@setTextColor')
         );
         $this->addButtonRow(
-            InlineKeyboardButton::make(trans('watermark.border.size.set'),
+            new InlineKeyboardButton(trans('watermark.border.size.set'),
                 callback_data: 'watermark:border:size@setBorderSize'),
-            InlineKeyboardButton::make(trans('watermark.border.color.set'),
+            new InlineKeyboardButton(trans('watermark.border.color.set'),
                 callback_data: 'watermark:border:color@setBorderColor')
         );
         $this->addButtonRow(
-            InlineKeyboardButton::make(trans('settings.back'), callback_data: 'watermark:back@start')
+            new InlineKeyboardButton(trans('settings.back'), callback_data: 'watermark:back@start')
         );
 
         $this->showMenu($this->reopen);
@@ -187,11 +187,11 @@ class SettingsConversation extends InlineMenu
 
     protected function setPosition(Nutgram $bot): void
     {
-        $keyboard = ReplyKeyboardMarkup::make();
+        $keyboard = new ReplyKeyboardMarkup();
 
         foreach (collect(WatermarkPosition::cases())->chunk(3) as $positions) {
             $keyboard->addRow(
-                ...$positions->values()->map(fn (WatermarkPosition $value) => KeyboardButton::make($value->emoji())
+                ...$positions->values()->map(fn (WatermarkPosition $value) => new KeyboardButton($value->emoji())
             )->toArray());
         }
 

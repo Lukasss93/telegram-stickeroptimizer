@@ -3,10 +3,8 @@
 use App\Enums\TelegramLimit;
 use App\Jobs\OptimizeStickerJob;
 use App\Models\Chat;
-use GuzzleHttp\Psr7\Request;
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
-use SergiX44\Nutgram\Testing\FormDataParser;
-use SergiX44\Nutgram\Testing\OutgoingResource;
+use SergiX44\Nutgram\Testing\RequestData;
 
 it('fails with too large file', function () {
     OptimizeStickerJob::dispatch(
@@ -25,7 +23,7 @@ it('fails with too large file', function () {
 });
 
 it('fails with invalid file', function () {
-    partialMockBot(function ($mock) {
+    $bot = partialMockBot(function ($mock) {
         $mock->shouldReceive('getFile')->andReturn(null);
     });
 
@@ -36,14 +34,14 @@ it('fails with invalid file', function () {
         fileSize: 5000
     );
 
-    bot()->assertReplyText(trans('common.invalid_file'));
+    $bot->assertReplyText(trans('common.invalid_file'));
 });
 
 it('fails with an animated webp', function () {
 
     $file = mockFile('Images/animated.webp');
 
-    partialMockBot(function ($mock) use ($file) {
+    $bot = partialMockBot(function ($mock) use ($file) {
         $mock->shouldReceive('getFile')->andReturn($file);
     });
 
@@ -54,7 +52,7 @@ it('fails with an animated webp', function () {
         fileSize: $file->file_size,
     );
 
-    bot()
+    $bot
         ->assertReply('sendChatAction')
         ->assertReplyText(trans('common.invalid_file'), 1);
 });
@@ -64,7 +62,7 @@ it('passes with a valid image', function () {
 
     $file = mockFile('Images/venice.jpg');
 
-    partialMockBot(function ($mock) use ($file) {
+    $bot = partialMockBot(function ($mock) use ($file) {
         $mock->shouldReceive('getFile')->andReturn($file);
     });
 
@@ -75,7 +73,7 @@ it('passes with a valid image', function () {
         fileSize: $file->file_size,
     );
 
-    bot()
+    $bot
         ->assertReply('sendChatAction')
         ->assertReply('sendDocument', [
             'caption' => message('donate.caption'),
@@ -84,9 +82,8 @@ it('passes with a valid image', function () {
             'reply_to_message_id' => 456,
             'allow_sending_without_reply' => true,
         ], 1)
-        ->assertRaw(function (Request $request) {
-            /** @var OutgoingResource $document */
-            $document = FormDataParser::parse($request)->files['document'];
+        ->assertRaw(function (RequestData $request) {
+            $document = $request->file('document');
 
             //check sticker size
             return $document->getSize() <= TelegramLimit::STICKER_MAX_SIZE->value;
@@ -104,7 +101,7 @@ it('passes with a valid image + watermark', function () {
 
     $file = mockFile('Images/venice.jpg');
 
-    partialMockBot(function ($mock) use ($file) {
+    $bot = partialMockBot(function ($mock) use ($file) {
         $mock->shouldReceive('getFile')->andReturn($file);
     });
 
@@ -115,7 +112,7 @@ it('passes with a valid image + watermark', function () {
         fileSize: $file->file_size,
     );
 
-    bot()
+    $bot
         ->assertReply('sendChatAction')
         ->assertReply('sendDocument', [
             'caption' => message('donate.caption'),
@@ -124,9 +121,8 @@ it('passes with a valid image + watermark', function () {
             'reply_to_message_id' => 456,
             'allow_sending_without_reply' => true,
         ], 1)
-        ->assertRaw(function (Request $request) {
-            /** @var OutgoingResource $document */
-            $document = FormDataParser::parse($request)->files['document'];
+        ->assertRaw(function (RequestData $request) {
+            $document = $request->file('document');
 
             //check sticker size
             return $document->getSize() <= TelegramLimit::STICKER_MAX_SIZE->value;

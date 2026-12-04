@@ -10,7 +10,7 @@ class MessageToEditNotFoundException extends ApiException
 {
     public static ?string $pattern = '.*message to edit not found.*';
 
-    public function __invoke(Nutgram $bot, TelegramException $e)
+    public function __invoke(Nutgram $bot, TelegramException $e): void
     {
         //ignore this exception
     }

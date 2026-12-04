@@ -42,20 +42,20 @@ $bot->onCallbackQueryData('stats:{value}', [StatsCommand::class, 'updateStatsMes
 |--------------------------------------------------------------------------
 */
 
-$bot->registerCommand(Commands\StartCommand::class);
-$bot->registerCommand(Commands\HelpCommand::class);
-$bot->registerCommand(Commands\SettingsCommand::class);
+$bot->onCommand('start', Commands\StartCommand::class);
+$bot->onCommand('help', Commands\HelpCommand::class);
+$bot->onCommand('settings', Commands\SettingsCommand::class);
 
 $bot->group(function(Nutgram $bot){
     $bot->onCommand('donate', DonateConversation::class)->description('Make a donation');
     $bot->onCommand('start donate', DonateConversation::class);
 })->unless(!config('donation.enabled'));
 
-$bot->registerCommand(Commands\StatsCommand::class);
-$bot->registerCommand(Commands\FeedbackCommand::class);
-$bot->registerCommand(Commands\AboutCommand::class);
-$bot->registerCommand(Commands\PrivacyCommand::class);
-$bot->registerCommand(Commands\CancelCommand::class);
+$bot->onCommand('stats', Commands\StatsCommand::class);
+$bot->onCommand('feedback', Commands\FeedbackCommand::class);
+$bot->onCommand('about', Commands\AboutCommand::class);
+$bot->onCommand('privacy', Commands\PrivacyCommand::class);
+$bot->onCommand('cancel', Commands\CancelCommand::class);
 
 /*
 |--------------------------------------------------------------------------

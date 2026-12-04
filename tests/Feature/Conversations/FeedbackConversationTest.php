@@ -20,8 +20,8 @@ beforeEach(function () {
         ->reply()
         ->assertReplyMessage([
             'text' => message('feedback.ask'),
-            'reply_markup' => InlineKeyboardMarkup::make()
-                ->addRow(InlineKeyboardButton::make(
+            'reply_markup' => new InlineKeyboardMarkup()
+                ->addRow(new InlineKeyboardButton(
                     text: trans('common.cancel'),
                     callback_data: 'feedback.cancel'
                 )),
@@ -64,8 +64,8 @@ it('gets invalid feedback + it cancels feedback', function () {
         ->assertReplyText(message('feedback.wrong'))
         ->assertReplyMessage([
             'text' => message('feedback.ask'),
-            'reply_markup' => InlineKeyboardMarkup::make()
-                ->addRow(InlineKeyboardButton::make(
+            'reply_markup' => new InlineKeyboardMarkup()
+                ->addRow(new InlineKeyboardButton(
                     text: trans('common.cancel'),
                     callback_data: 'feedback.cancel'
                 )),

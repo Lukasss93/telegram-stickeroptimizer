@@ -84,12 +84,12 @@ enum Stats: string
 
     public static function keyboard(): InlineKeyboardMarkup
     {
-        $keyboard = InlineKeyboardMarkup::make();
+        $keyboard = new InlineKeyboardMarkup();
 
         collect(self::cases())
             ->chunk(2)
             ->each(function (Collection $chunk) use ($keyboard) {
-                $buttons = $chunk->map(fn (Stats $stat) => InlineKeyboardButton::make(
+                $buttons = $chunk->map(fn (Stats $stat) => new InlineKeyboardButton(
                     text: $stat->title(),
                     callback_data: sprintf('stats:%s', $stat->value)
                 ));

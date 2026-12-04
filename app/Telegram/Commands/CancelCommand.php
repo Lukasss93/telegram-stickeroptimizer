@@ -2,24 +2,25 @@
 
 namespace App\Telegram\Commands;
 
-use SergiX44\Nutgram\Handlers\Type\Command;
+use SergiX44\Nutgram\Handlers\Type\Command\Command;
 use SergiX44\Nutgram\Nutgram;
 use SergiX44\Nutgram\Telegram\Types\Keyboard\ReplyKeyboardRemove;
 
-class CancelCommand extends Command
+class CancelCommand implements Command
 {
-    protected string $command = 'cancel';
+    public function description(): string
+    {
+        return 'Cancel current action';
+    }
 
-    protected ?string $description = 'Cancel current action';
-
-    public function handle(Nutgram $bot): void
+    public function __invoke(Nutgram $bot): void
     {
         try {
             $bot->endConversation();
 
             $bot->sendMessage(
                 text: 'Removing keyboard...',
-                reply_markup: ReplyKeyboardRemove::make(true),
+                reply_markup: new ReplyKeyboardRemove(true),
             )?->delete();
         } finally {
             stats('command.cancel');
