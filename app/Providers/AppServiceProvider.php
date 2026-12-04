@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\ImageUtils;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        DevCommands::artisan('nutgram:run');
+        DevCommands::except('vite', 'server');
+        DevCommands::artisan('queue:listen --queue=video', 'queue');
     }
 }
