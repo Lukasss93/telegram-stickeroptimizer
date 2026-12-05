@@ -16,3 +16,6 @@ yarn-error.log
 composer.phar
 .assets/flow/*.bak*
 .phpunit.cache/
+.claude
+.mcp.json
+AGENTS.md
