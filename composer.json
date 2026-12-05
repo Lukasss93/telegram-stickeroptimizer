@@ -12,34 +12,29 @@
     ],
     "license": "AGPL-3.0-only",
     "require": {
+        "php": "^8.6",
         "ext-gd": "*",
         "ext-zip": "*",
-        "php": "^8.6",
         "archtechx/enums": "^0.3.0",
-        "chillerlan/php-qrcode": "^4.3",
         "glorand/laravel-model-settings": "^9.1",
         "guzzlehttp/guzzle": "^7.4",
         "intervention/image": "^2.7",
         "laracraft-tech/laravel-date-scopes": "^2.5",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
-        "league/flysystem-aws-s3-v3": "^3.0",
         "nutgram/laravel": "^2.0",
         "pbmedia/laravel-ffmpeg": "^9.0",
         "pe46dro/gd-text": "^1.2",
         "sentry/sentry-laravel": "^4.0"
     },
     "require-dev": {
-        "barryvdh/laravel-ide-helper": "^3.8",
         "fakerphp/faker": "^1.16",
-        "laravel/sail": "^1.71",
         "lukasss93/laravel-larex": "^4.7",
         "lukasss93/laravel-larex-crowdin": "^3.1",
         "mockery/mockery": "^1.4.2",
         "nunomaduro/collision": "^8.9",
         "pestphp/pest": "^5.0",
-        "pestphp/pest-plugin-laravel": "^5.0",
-        "spatie/laravel-ignition": "^2.13"
+        "pestphp/pest-plugin-laravel": "^5.0"
     },
     "config": {
         "optimize-autoloader": true,
@@ -81,16 +76,8 @@
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
         ],
-        "ide-helper-meta": [
-            "@php artisan ide-helper:generate",
-            "@php artisan ide-helper:meta"
-        ],
-        "ide-helper-models": [
-            "@php artisan ide-helper:models -W"
-        ],
         "migrate-fresh": [
-            "@php artisan migrate:fresh",
-            "@php artisan ide-helper:models -W"
+            "@php artisan migrate:fresh"
         ],
         "bot:run": [
             "@php artisan nutgram:run"
